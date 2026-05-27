@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vscode-editor-background: #1e1e1e;
+  --vscode-editor-foreground: #d4d4d4;
+  --vscode-button-background: #0e639c;
+  --vscode-button-hoverBackground: #1177bb;
+  --vscode-button-secondaryBackground: #3c3c3c;
+  --vscode-button-secondaryForeground: #d4d4d4;
+  --vscode-button-secondaryHoverBackground: #4a4a4a;
+  --vscode-panel-border: #454545;
+  --vscode-input-background: #3c3c3c;
+  --vscode-input-border: #3c3c3c;
+  --vscode-input-foreground: #d4d4d4;
+  --vscode-focusBorder: #007fd4;
+  --vscode-foreground: #d4d4d4;
+  --vscode-descriptionForeground: #8b8b8b;
+  --vscode-badge-background: #4d4d4d;
+  --vscode-sideBar-background: #252526;
+  --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-editor-inactiveSelectionBackground: #3a3d41;
+}
+
+body {
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vscode-panel-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+input, textarea, select {
+  background-color: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border);
+  color: var(--vscode-input-foreground);
+  padding: 4px 8px;
+  border-radius: 2px;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
+button {
+  background-color: var(--vscode-button-background);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 边框样式 */
+.border-border {
+  border-color: var(--vscode-panel-border);
+}
+
+/* 背景样式 */
+.bg-input\/30 {
+  background-color: rgba(60, 60, 60, 0.3);
+}
+
+.bg-input\/50 {
+  background-color: rgba(60, 60, 60, 0.5);
+}
+
+/* 文本颜色 */
+.text-gray-400 {
+  color: var(--vscode-descriptionForeground);
+}
+
+/* 主色调背景 */
+.bg-primary\/20 {
+  background-color: rgba(14, 99, 156, 0.2);
+}
+
+.bg-primary\/30 {
+  background-color: rgba(14, 99, 156, 0.3);
+}

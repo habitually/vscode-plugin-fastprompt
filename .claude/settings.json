@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(curl -s https://raw.githubusercontent.com/obra/superpowers/main/README.md)",
+      "Bash(curl -s https://raw.githubusercontent.com/obra/superpowers/main/.claude/INSTALL.md)",
+      "Bash(curl -s https://raw.githubusercontent.com/obra/superpowers/main/INSTALL.md)",
+      "Bash(curl -s https://api.github.com/repos/obra/superpowers/contents/.claude)",
+      "Bash(curl -s https://api.github.com/repos/obra/superpowers/contents/)",
+      "Bash(curl -s https://api.github.com/repos/obra/superpowers/contents/.claude-plugin)",
+      "Bash(curl -s https://raw.githubusercontent.com/obra/superpowers/main/CLAUDE.md)",
+      "Bash(curl -s https://raw.githubusercontent.com/obra/superpowers/main/.claude-plugin/plugin.json)",
+      "Bash(curl -s https://api.github.com/repos/obra/superpowers/contents/skills)",
+      "Bash(mkdir -p .claude)",
+      "Bash(git clone *)"
+    ]
+  }
+}

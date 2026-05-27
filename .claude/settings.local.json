@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs ls -la)",
+      "Bash(go test *)",
+      "Bash(go build *)",
+      "Bash(cat)",
+      "Bash(go run *)",
+      "Bash(pkill -f \"bin/admin-server\")",
+      "Bash(curl -s -X GET http://localhost:8081/api/admin/roles/routes -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJleHAiOjE3Nzg5MTg1OTQsIm5iZiI6MTc3ODgzMjE5NCwiaWF0IjoxNzc4ODMyMTk0fQ.FCRA4didi-GAQb1g-sNHR5sGAJLn316deP0eRb4KQ68')",
+      "Bash(docker exec *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git commit *)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vue-tsc *)",
+      "Bash(npx vite *)",
+      "Bash(npx @vscode/vsce package --allow-missing-repository)"
+    ]
+  }
+}
