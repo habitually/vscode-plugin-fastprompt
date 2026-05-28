@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import type { ExtensionMessage, WebviewMessage } from '../../../shared/types'
 
 // 全局单例
@@ -8,6 +8,7 @@ const globalCurrentPath = ref<string>('')
 const globalCurrentPathType = ref<'file' | 'folder'>('folder')
 const globalIsLoading = ref(false)
 const globalError = ref<string | null>(null)
+const globalSkillStatus = reactive<Record<string, { exists: boolean; path?: string }>>({})
 
 function getVsCodeApi(): { postMessage: (message: WebviewMessage) => void } {
   if (vscodeApi) return vscodeApi
@@ -47,6 +48,17 @@ function setupGlobalListener() {
         case 'PATH_SELECTED':
           globalCurrentPath.value = message.payload.path
           globalCurrentPathType.value = message.payload.pathType
+          break
+        case 'SKILL_STATUS':
+          globalSkillStatus[message.payload.template] = {
+            exists: message.payload.exists,
+            path: message.payload.path,
+          }
+          break
+        case 'SUCCESS':
+          globalIsLoading.value = false
+          // 可以在这里添加成功提示的逻辑
+          console.log('[Webview] Success:', message.payload.message)
           break
         case 'ERROR':
           globalIsLoading.value = false
@@ -114,11 +126,27 @@ export function useExtension() {
     sendMessage({ type: 'SELECT_PATH', payload: { canSelectFiles, canSelectFolders } })
   }
 
+  const checkSkill = (template: string) => {
+    sendMessage({ type: 'CHECK_SKILL', payload: { template } })
+  }
+
+  const executeSkill = (template: string, targetPath: string) => {
+    globalIsLoading.value = true
+    globalError.value = null
+    sendMessage({ type: 'EXECUTE_SKILL', payload: { template, targetPath } })
+
+    // 3秒后重置 loading 状态（如果没有错误）
+    setTimeout(() => {
+      globalIsLoading.value = false
+    }, 3000)
+  }
+
   return {
     currentPath: globalCurrentPath,
     currentPathType: globalCurrentPathType,
     isLoading: globalIsLoading,
     error: globalError,
+    skillStatus: globalSkillStatus,
     sendMessage,
     onMessage,
     downloadSkill,
@@ -129,5 +157,7 @@ export function useExtension() {
     sendToChat,
     clearError,
     selectPath,
+    checkSkill,
+    executeSkill,
   }
 }

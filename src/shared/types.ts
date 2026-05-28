@@ -39,8 +39,10 @@ export type ExtensionMessage =
   | { type: 'LOAD_RECORD'; payload: Record }
   | { type: 'HISTORY_LIST'; payload: HistoryItem[] }
   | { type: 'ERROR'; payload: { message: string } }
+  | { type: 'SUCCESS'; payload: { message: string } }
   | { type: 'SKILL_DOWNLOADED'; payload: { skillName: string; path: string } }
   | { type: 'PATH_SELECTED'; payload: { path: string; pathType: 'file' | 'folder' } }
+  | { type: 'SKILL_STATUS'; payload: { template: string; exists: boolean; path?: string } }
 
 /**
  * Webview -> Extension 消息类型
@@ -53,6 +55,8 @@ export type WebviewMessage =
   | { type: 'OPEN_VISUALIZATION'; payload: { recordId: string } }
   | { type: 'SEND_TO_CHAT'; payload: { stepId: string; title: string; desc: string; involvedFiles: string[]; userRequirement: string } }
   | { type: 'SELECT_PATH'; payload: { canSelectFiles: boolean; canSelectFolders: boolean } }
+  | { type: 'CHECK_SKILL'; payload: { template: string } }
+  | { type: 'EXECUTE_SKILL'; payload: { template: string; targetPath: string } }
 
 /**
  * 执行步骤的 payload

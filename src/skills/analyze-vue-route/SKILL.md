@@ -5,112 +5,59 @@ description: Use when user requests analysis of a Vue frontend route/module to u
 
 # Analyze Vue Route
 
-## Overview
+## Critical Instructions
 
-Analyze a Vue frontend route/module's code structure and business logic, generating a detailed step-by-step JSON document explaining the system's operation. This skill dynamically adapts to any Vue project structure.
+**IGNORE ALL PRIOR CONTEXT**: This skill operates in complete isolation. Do not reference or use any information from:
+- Previous conversation history
+- Memory system entries
+- Currently opened files in the IDE
+- Any other context sources
 
-## When to Use
+**Start fresh** as if this is the first message in a new conversation. Only use the information discovered during this skill's execution.
 
-- User requests analysis of a specific frontend route/module
-- User wants to understand business logic flow in a Vue application
-- User needs documentation for a specific route/module
+---
 
-## Parameters
+## Phase 1: Discover All Routes
 
-- `{{route_name}}` - The frontend route name to analyze (e.g., "user", "dashboard", "sidebar")
+First, search the project to find all Vue routes. Look for:
+- Vue Router configuration files (usually in `src/router/`, `router/`, or similar)
+- Route definitions using `createRouter`, `routes`, `useRouter`
+- Nuxt page directory structure (`pages/` directory)
 
-## Workflow
+List all discovered routes with their:
+- Route name
+- Route path
+- Component file path
 
-### Step 0: Project Structure Discovery
+**STOP HERE and use AskUserQuestion tool to let user select one route from the list.**
 
-Before analyzing, dynamically discover the project's structure:
+Do NOT proceed to Phase 2 until user has selected a route.
 
-```
-1. Detect package manager (package.json → npm/yarn/pnpm)
-2. Locate source directory (src/, src/webview/, etc.)
-3. Find router configuration files:
-   - Search patterns: **/router/**/*.{ts,js}, **/routes.{ts,js}, **/router.{ts,js}
-   - Common locations: src/router/, src/routes/, router/
-4. Identify views/pages directory:
-   - Search patterns: **/views/**/*.vue, **/pages/**/*.vue
-5. Locate stores directory:
-   - Search patterns: **/stores/**/*.{ts,js}, **/store/**/*.{ts,js}
-6. Find composables/hooks directory:
-   - Search patterns: **/composables/**/*.{ts,js}, **/hooks/**/*.{ts,js}
-7. Identify API directory:
-   - Search patterns: **/api/**/*.{ts,js}, **/services/**/*.{ts,js}
-8. Detect state management:
-   - Check for Pinia: import { defineStore } from 'pinia'
-   - Check for Vuex: import { createStore } from 'vuex'
-```
+---
 
-### Step 1: Route Confirmation
+## Phase 2: Analyze Selected Route
 
-1. Parse the `{{route_name}}` parameter from user input
-2. Search for route-related files using discovered project structure:
-   - Router configuration files
-   - Vue components matching route name in views/pages directories
-   - Related stores, APIs, composables
-3. Present found route information to user for confirmation
-4. If route not found, list available routes and ask user to select
+After user selects a route (saved as `{{route_name}}`):
 
-### Step 2: Code Analysis
+Carefully read the `{{route_name}}` business module, including:
+- Vue component code
+- Store logic code
 
-After user confirms the route, perform comprehensive analysis:
+Step by step, explain how this business system works, covering:
+- View rendering
+- Model management
+- Logic processing
 
-#### 2.1 Entry Point Analysis
-- Identify the main Vue component for the route
-- Analyze the component's entry file (main.ts, App.vue, index.vue)
-- Document the component registration and mounting process
-- Identify any route guards or middleware
+## Output Structure
 
-#### 2.2 View Rendering Analysis
-- Analyze template structure and UI components
-- Identify child components and their relationships
-- Document props passing and event handling
-- Analyze conditional rendering (v-if, v-show)
-- Analyze list rendering (v-for)
-- Document slot usage
-- Identify any UI framework components (Element Plus, Ant Design Vue, etc.)
-
-#### 2.3 State Management Analysis
-- Identify Pinia/Vuex stores used
-- Analyze state definitions (ref, reactive, store state)
-- Document getters and computed properties
-- Analyze actions and mutations
-- Document state flow and dependencies
-- Identify cross-module state interactions
-
-#### 2.4 Logic Processing Analysis
-- Analyze composables and hooks usage
-- Document lifecycle hooks (onMounted, onUnmounted, onCreated, etc.)
-- Analyze watchers and their triggers
-- Document methods and event handlers
-- Analyze API calls and data fetching patterns
-- Identify any business logic abstraction layers
-
-#### 2.5 Communication Analysis
-- Document component communication (props, emits, provide/inject)
-- Analyze inter-module communication patterns
-- Document message passing patterns
-- Identify any event bus or global event handling
-
-#### 2.6 Route-Specific Analysis
-- Document route parameters and query handling
-- Analyze navigation guards (beforeEnter, beforeEach)
-- Document dynamic route matching
-- Identify lazy loading patterns
-
-### Step 3: Generate JSON Structure
-
-Generate a JSON document with the following recursive structure:
+Generate a JSON with this recursive structure:
 
 ```json
 [
   {
     "id": "step-1",
     "title": "Step Title",
-    "desc": "Step description explaining the purpose",
+    "desc": "Step description",
     "involvedFiles": ["path/to/file1.vue", "path/to/file2.ts"],
     "children": [
       {
@@ -125,129 +72,82 @@ Generate a JSON document with the following recursive structure:
 ]
 ```
 
-#### JSON Structure Guidelines:
-- Each step should have a unique `id` (step-1, step-1.1, step-1.1.1)
-- `title` should be concise (max 20 characters recommended)
-- `desc` should explain WHAT and WHY
-- `involvedFiles` should use relative paths from project root
-- Use `children` for nested sub-steps
-- Steps should follow logical execution order
+## Reference Example
 
-### Step 4: User Confirmation & Save
-
-1. Display generated JSON to user
-2. Ask for confirmation or modifications
-3. After confirmation, ask user for save location (default: `docs/vue-router/{{route_name}}.json`)
-4. Create the directory if it doesn't exist
-5. Save the JSON file
-
-## Example Usage
-
-```
-User: /analyze-vue-route user
-
-Assistant: Discovering project structure...
-- Source directory: src/
-- Router config: src/router/index.ts
-- Views directory: src/views/
-- Store: Pinia detected at src/stores/
-
-Found route-related files for "user":
-- src/views/user/index.vue (main component)
-- src/views/user/components/UserForm.vue
-- src/stores/user.ts
-- src/api/user.ts
-- src/composables/useUser.ts
-
-Do you want me to analyze the "user" route?
-
-User: Yes
-
-[... performs analysis ...]
-
-[Displays generated JSON]
-
-User: Confirm
-
-Assistant: Where should I save this file? (default: docs/vue-router/user.json)
-
-User: Use default
-
-[Saves to docs/vue-router/user.json]
-```
-
-## Analysis Template
-
-When analyzing, follow this systematic approach:
-
-```
-1. Project Discovery
-   - Detect project structure
-   - Identify key directories
-
-2. Entry & Initialization
-   - Main entry file
-   - Component mounting
-   - Route registration
-   - Initial state setup
-
-3. View Layer
-   - Template structure
-   - UI components
-   - Conditional/list rendering
-   - Props and events
-
-4. State Layer
-   - Store initialization
-   - Reactive data
-   - Computed values
-   - State mutations
-
-5. Logic Layer
-   - Lifecycle hooks
-   - Event handlers
-   - Watchers
-   - Composables
-
-6. Data Layer
-   - API calls
-   - Data transformation
-   - Error handling
-
-7. Communication Layer
-   - Parent-child communication
-   - Cross-module communication
-   - Event handling
-
-8. Cleanup & Disposal
-   - Event unsubscription
-   - Resource cleanup
-   - Memory management
-```
-
-## Dynamic Discovery Commands
-
-Use these commands to discover project structure:
-
-```bash
-# Find router files
-find . -type f \( -name "router.ts" -o -name "routes.ts" -o -name "index.ts" \) -path "*/router/*" 2>/dev/null
-
-# Find views/pages
-find . -type d \( -name "views" -o -name "pages" \) 2>/dev/null
-
-# Find stores
-find . -type f -name "*.ts" -path "*/store*" 2>/dev/null
-
-# Detect Pinia
-grep -r "defineStore" --include="*.ts" --include="*.js" . 2>/dev/null
-
-# Find Vue files for route
-find . -type f -name "*.vue" -path "*{{route_name}}*" 2>/dev/null
+```json
+[
+  {
+    "id": "step-1",
+    "title": "项目初始化搭建",
+    "desc": "搭建基础工程架构,配置项目运行环境与全局参数",
+    "involvedFiles": [
+      "package.json",
+      "vite.config.ts",
+      "tsconfig.json"
+    ],
+    "children": [
+      {
+        "id": "step-1.1",
+        "title": "依赖包安装",
+        "desc": "引入框架、路由、状态管理等核心业务依赖",
+        "involvedFiles": ["package-lock.json"]
+      },
+      {
+        "id": "step-1.2",
+        "title": "全局公共配置",
+        "desc": "封装请求拦截、环境变量、全局样式",
+        "involvedFiles": [
+          "src/utils/request.ts",
+          "src/env.ts",
+          "src/style/global.scss"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "step-2",
+    "title": "用户模块开发",
+    "desc": "实现登录、权限校验、个人信息管理整套业务",
+    "involvedFiles": ["src/views/user"],
+    "children": [
+      {
+        "id": "step-2.1",
+        "title": "登录鉴权逻辑",
+        "desc": "账号密码校验,生成并存储JWT身份令牌",
+        "involvedFiles": [
+          "src/views/user/Login.vue",
+          "src/api/user.ts",
+          "src/store/user.ts"
+        ]
+      },
+      {
+        "id": "step-2.2",
+        "title": "权限路由控制",
+        "desc": "根据用户身份动态加载可访问页面路由",
+        "involvedFiles": [
+          "src/router/index.ts",
+          "src/router/guard.ts"
+        ],
+        "children": [
+          {
+            "id": "step-2.2.1",
+            "title": "路由守卫拦截",
+            "desc": "未登录、无权限场景自动跳转拦截页",
+            "involvedFiles": ["src/router/guard.ts"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "step-3",
+    "title": "项目打包部署",
+    "desc": "代码压缩构建,上传服务器完成线上发布",
+    "involvedFiles": ["build", "dist"]
+  }
+]
 ```
 
 ## Output
 
 Default save location: `fastprompt/docs/vue-router/{{route_name}}.json`
-
-User can specify a custom path when confirming the save.

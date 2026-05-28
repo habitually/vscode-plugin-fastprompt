@@ -36,6 +36,22 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.onDidReceiveMessage(async (data: WebviewMessage) => {
       await this._handleMessage(data)
     })
+
+    // 初始化时设置默认路径为工作区根目录
+    this._setDefaultPath()
+  }
+
+  /**
+   * 设置默认路径为工作区根目录
+   */
+  private _setDefaultPath(): void {
+    const workspaceFolders = vscode.workspace.workspaceFolders
+    if (workspaceFolders && workspaceFolders.length > 0) {
+      const workspaceRoot = workspaceFolders[0].uri.fsPath
+      this.currentPath = workspaceRoot
+      this.currentPathType = 'folder'
+      this._sendMessage({ type: 'INIT', payload: { path: workspaceRoot, pathType: 'folder' } })
+    }
   }
 
   public updatePath(path: string, pathType: 'file' | 'folder'): void {
@@ -86,6 +102,16 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
 
       case 'SELECT_PATH': {
         await this._handleSelectPath(message.payload.canSelectFiles, message.payload.canSelectFolders)
+        break
+      }
+
+      case 'CHECK_SKILL': {
+        await this._handleCheckSkill(message.payload.template)
+        break
+      }
+
+      case 'EXECUTE_SKILL': {
+        await this._handleExecuteSkill(message.payload.template, message.payload.targetPath)
         break
       }
     }
@@ -328,6 +354,106 @@ ${targetPath}
 
 请在实际使用时替换此文件为具体的 skill 内容。
 `
+  }
+
+  private async _handleCheckSkill(template: string): Promise<void> {
+    const workspaceFolders = vscode.workspace.workspaceFolders
+    if (!workspaceFolders || workspaceFolders.length === 0) {
+      this._sendMessage({ type: 'SKILL_STATUS', payload: { template, exists: false } })
+      return
+    }
+
+    const workspaceRoot = workspaceFolders[0].uri
+
+    const skillMap: Record<string, { skillName: string; skillFile: string }> = {
+      'vue-router': { skillName: 'analyze-vue-route', skillFile: 'SKILL.md' },
+      'api-interface': { skillName: 'analyze-api', skillFile: 'SKILL.md' },
+    }
+
+    const skillInfo = skillMap[template]
+    if (!skillInfo) {
+      this._sendMessage({ type: 'SKILL_STATUS', payload: { template, exists: false } })
+      return
+    }
+
+    const skillPath = vscode.Uri.joinPath(workspaceRoot, 'fastprompt', 'skills', skillInfo.skillName, skillInfo.skillFile)
+
+    try {
+      await vscode.workspace.fs.stat(skillPath)
+      this._sendMessage({ type: 'SKILL_STATUS', payload: { template, exists: true, path: skillPath.fsPath } })
+    } catch {
+      this._sendMessage({ type: 'SKILL_STATUS', payload: { template, exists: false } })
+    }
+  }
+
+  private async _handleExecuteSkill(template: string, targetPath: string): Promise<void> {
+    const workspaceFolders = vscode.workspace.workspaceFolders
+    if (!workspaceFolders || workspaceFolders.length === 0) {
+      this._sendMessage({ type: 'ERROR', payload: { message: '没有打开的工作区' } })
+      return
+    }
+
+    const workspaceRoot = workspaceFolders[0].uri
+
+    const skillMap: Record<string, { skillName: string; skillFile: string }> = {
+      'vue-router': { skillName: 'analyze-vue-route', skillFile: 'SKILL.md' },
+      'api-interface': { skillName: 'analyze-api', skillFile: 'SKILL.md' },
+    }
+
+    const skillInfo = skillMap[template]
+    if (!skillInfo) {
+      this._sendMessage({ type: 'ERROR', payload: { message: `未知的模板: ${template}` } })
+      return
+    }
+
+    const skillPath = vscode.Uri.joinPath(workspaceRoot, 'fastprompt', 'skills', skillInfo.skillName, skillInfo.skillFile)
+
+    try {
+      const content = await vscode.workspace.fs.readFile(skillPath)
+      const skillContent = new TextDecoder().decode(content)
+
+      // 构建发送到 Chat 的 prompt
+      const prompt = `${skillContent}
+
+---
+
+目标路径: ${targetPath}`
+
+      // 尝试直接打开 Chat 并携带消息
+      try {
+        // 方式1: 使用 workbench.action.chat.open 命令，携带 query 参数
+        // 在 prompt 前添加 /new 命令来清除上下文
+        const clearPrompt = `\n\n${prompt}`
+
+        await vscode.commands.executeCommand('workbench.action.chat.open', {
+          query: clearPrompt
+        })
+
+        // 发送成功消息
+        this._sendMessage({ type: 'SUCCESS', payload: { message: '已打开 Chat 并填充内容' } })
+      } catch (error) {
+        // 如果方式1失败，尝试方式2: 复制到剪贴板并打开 Chat
+        console.log('[FastPrompt] workbench.action.chat.open failed, trying fallback:', error)
+
+        await vscode.env.clipboard.writeText(prompt)
+
+        try {
+          // 打开 Chat 视图
+          await vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus')
+
+          // 发送成功消息
+          this._sendMessage({ type: 'SUCCESS', payload: { message: '内容已复制，请粘贴到 Chat' } })
+
+          vscode.window.showInformationMessage('Skill 内容已复制到剪贴板，请在 Chat 中粘贴 (Ctrl/Cmd+V)')
+        } catch {
+          // 如果 Chat 不可用，提示用户
+          this._sendMessage({ type: 'SUCCESS', payload: { message: '内容已复制到剪贴板' } })
+          vscode.window.showInformationMessage('Skill 内容已复制到剪贴板，请粘贴到聊天框中')
+        }
+      }
+    } catch {
+      this._sendMessage({ type: 'ERROR', payload: { message: 'Skill 文件不存在，请先下载' } })
+    }
   }
 
   private _sendMessage(message: ExtensionMessage): void {
